@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block title %}My Cart{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">My Cart</h2>
+
+{% if cart_items %}
+<table class="table table-striped align-middle text-center">
+    <thead>
+        <tr>
+            <th>Product</th>
+            <th>Price</th>
+            <th>Qty</th>
+            <th>Subtotal</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for id, item in cart_items.items %}
+        <tr data-product-id="{{ id }}">
+            <td class="d-flex align-items-center">
+                <img src="{{ item.image }}" alt="{{ item.name }}" width="60" class="me-3">
+                <div>
+                    <strong>{{ item.name }}</strong><br>
+                    <small>{{ item.description|truncatechars:50 }}</small>
+                </div>
+            </td>
+            <td>₹{{ item.price|floatformat:2 }}</td>
+            <td>
+                <div class="d-flex justify-content-center align-items-center">
+                    <button class="btn btn-sm btn-outline-secondary decrease-qty">-</button>
+                    <span class="mx-2 quantity">{{ item.quantity }}</span>
+                    <button class="btn btn-sm btn-outline-secondary increase-qty">+</button>
+                </div>
+            </td>
+            <td class="subtotal">₹{{ item.subtotal|floatformat:2 }}</td>
+            <td>
+                <button class="btn btn-danger btn-sm remove-item">Remove</button>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<h4 class="text-end">Total: ₹<span id="cart-total">{{ total|floatformat:2 }}</span></h4>
+<div class="text-end">
+    <a href="{% url 'checkout' %}" class="btn btn-success">Proceed to Checkout</a>
+</div>
+{% else %}
+<p>Your cart is empty.</p>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    function updateCart(productId, action) {
+        fetch(`/cart/update/${productId}/${action}/`, {
+            method: "POST",
+            headers: {
+                "X-CSRFToken": "{{ csrf_token }}",
+                "Content-Type": "application/json",
+            },
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Update navbar cart count
+                document.getElementById("cart-count").textContent = data.cart_count;
+
+                const row = document.querySelector(`tr[data-product-id="${productId}"]`);
+
+                if (action === "remove" || data.quantity === 0) {
+                    row.remove();
+                } else {
+                    row.querySelector(".quantity").textContent = data.quantity;
+                    row.querySelector(".subtotal").textContent = "₹" + data.subtotal.toFixed(2);
+                }
+
+                // Update total
+                document.getElementById("cart-total").textContent = data.total.toFixed(2);
+
+                // If cart empty, show message
+                if (data.cart_count === 0) {
+                    document.querySelector("table").remove();
+                    document.querySelector("h4").remove();
+                    document.querySelector(".text-end").remove();
+                    const container = document.querySelector(".container");
+                    container.innerHTML += "<p>Your cart is empty.</p>";
+                }
+            }
+        });
+    }
+
+    // Increase quantity
+    document.querySelectorAll(".increase-qty").forEach(btn => {
+        btn.addEventListener("click", function () {
+            const productId = this.closest("tr").dataset.productId;
+            updateCart(productId, "increase");
+        });
+    });
+
+    // Decrease quantity
+    document.querySelectorAll(".decrease-qty").forEach(btn => {
+        btn.addEventListener("click", function () {
+            const productId = this.closest("tr").dataset.productId;
+            updateCart(productId, "decrease");
+        });
+    });
+
+    // Remove item
+    document.querySelectorAll(".remove-item").forEach(btn => {
+        btn.addEventListener("click", function () {
+            const productId = this.closest("tr").dataset.productId;
+            updateCart(productId, "remove");
+        });
+    });
+});
+</script>
+{% endblock %}

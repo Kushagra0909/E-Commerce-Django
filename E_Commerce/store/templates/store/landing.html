@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+    .landing {
+        height: 100vh;
+        background-color: #f5f5f5; /* light gray background */
+        background-image: url('https://media.designcafe.com/wp-content/uploads/2021/12/27144355/design-cafe-modular-furniture-benefits.jpg'); /* subtle furniture image */
+        background-size: cover;
+        background-position: center;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+    }
+    .landing-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(245, 245, 245, 0.7); /* light overlay */
+        z-index: 1;
+    }
+    .landing-content {
+        position: relative;
+        z-index: 2;
+        text-align: center;
+        max-width: 600px;
+    }
+    .landing-logo {
+        font-size: 3rem;
+        font-weight: 700;
+        color: #2c3e50;
+        margin-bottom: 20px;
+    }
+    .landing-subtitle {
+        font-size: 1.3rem;
+        color: #34495e;
+        margin-bottom: 30px;
+    }
+    .btn-get-started {
+        padding: 15px 40px;
+        font-size: 1.2rem;
+        font-weight: 600;
+        border-radius: 50px;
+        background-color: #f1c40f;
+        color: #2c3e50;
+        border: none;
+        transition: all 0.3s ease;
+    }
+    .btn-get-started:hover {
+        background-color: #d4ac0d;
+        color: #fff;
+    }
+</style>
+
+<div class="landing">
+    <div class="landing-overlay"></div>
+    <div class="landing-content">
+        <div class="landing-logo">FurnitureHub</div>
+        <div class="landing-subtitle">Discover stylish and premium furniture for your home</div>
+        <a href="{% url 'product_list' %}" class="btn btn-get-started">Get Started</a>
+    </div>
+</div>
+{% endblock %}
